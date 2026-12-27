@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Style A "سينما": near-black page, charcoal panels, crimson accent, hairline borders -->
+    <color name="black">#FF08080A</color>
+    <color name="white">#FFF4F4F6</color>
+    <color name="transparent">#00000000</color>
+
+    <color name="bg_deep">#FF08080A</color>
+    <color name="bg_surface">#FF111116</color>
+    <color name="bg_card">#FF111116</color>
+    <color name="bg_card_focused">#FFE0253B</color>
+    <color name="bg_abyss">#FF050506</color>
+    <color name="bg_midnight_blue">#FF17171D</color>
+    <color name="sea_blue">#FFE0253B</color>
+    <color name="sea_teal">#FF3DDC97</color>
+    <color name="sea_foam">#FFF4F4F6</color>
+
+    <color name="bg_overlay_panel">#F7111116</color>
+    <color name="bg_overlay_secondary">#E6111116</color>
+
+    <color name="accent_cyan">#FFFF4D5F</color>
+    <color name="accent_cyan_glow">#66E0253B</color>
+    <color name="accent_gold">#FFE0253B</color>
+    <color name="accent_gold_dim">#33E0253B</color>
+    <color name="accent_bronze">#FFB9B9C4</color>
+    <color name="accent_bronze_focus">#FFE0253B</color>
+    <color name="accent_playing">#FF3DDC97</color>
+    <color name="accent_playing_bg">#2E3DDC97</color>
+    <color name="accent_danger">#FFFF4D5F</color>
+
+    <color name="cinematic_start">#FF8A1424</color>
+    <color name="cinematic_end">#FFE0253B</color>
+
+    <color name="text_primary">#FFF4F4F6</color>
+    <color name="text_secondary">#B3F4F4F6</color>
+    <color name="text_muted">#FF8E8E99</color>
+
+    <color name="accent_live">#FFE0253B</color>
+    <color name="accent_series">#FFD8D8E0</color>
+    <color name="accent_movies">#FFD8D8E0</color>
+    <color name="accent_sports">#FFD8D8E0</color>
+    <color name="accent_kids">#FFD8D8E0</color>
+
+    <color name="live_start">#FF5A0F1B</color>
+    <color name="live_end">#FF8A1424</color>
+
+    <color name="live_glow">#66E0253B</color>
+    <color name="live_glow_soft">#33E0253B</color>
+    <color name="live_stroke">#33E0253B</color>
+    <color name="live_panel_deep">#F2111116</color>
+    <color name="live_panel_soft">#EA111116</color>
+    <color name="live_focus_solid">#FFE0253B</color>
+    <color name="live_bronze">#FFC9C9D2</color>
+    <color name="live_bronze_focus">#FFE0253B</color>
+    <color name="series_start">#FF141419</color>
+    <color name="series_end">#FF0C0C10</color>
+    <color name="movies_start">#FF141419</color>
+    <color name="movies_end">#FF0C0C10</color>
+    <color name="sports_start">#FF141419</color>
+    <color name="sports_end">#FF0C0C10</color>
+    <color name="kids_start">#FF141419</color>
+    <color name="kids_end">#FF0C0C10</color>
+
+    <color name="purple_200">#FFE0253B</color>
+    <color name="purple_500">#FF3DDC97</color>
+    <color name="purple_700">#FF08080A</color>
+    <color name="teal_200">#FFE0253B</color>
+    <color name="teal_700">#FF17171D</color>
+</resources>
