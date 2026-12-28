@@ -18,8 +18,17 @@ class MediaCardAdapter(
     private val onClick: (MediaItem) -> Unit
 ) : RecyclerView.Adapter<MediaCardAdapter.Holder>() {
 
+    /** Poster URLs used by more than one card: those are placeholder art, not a real poster,
+     *  and showing them made a whole grid look like one duplicated card. */
+    private var sharedPosters: Set<String> = emptySet()
+
     fun updateItems(newItems: List<MediaItem>) {
         items = newItems
+        sharedPosters = newItems.map { it.posterUrl.trim() }
+            .filter { it.isNotEmpty() }
+            .groupingBy { it }.eachCount()
+            .filterValues { it > 1 }
+            .keys
         notifyDataSetChanged()
     }
 
@@ -63,17 +72,23 @@ class MediaCardAdapter(
                     250
                 }
             } else {
-                tvRating.text = item.rating
+                tvRating.text = if (item.section == "sports") "مباشر" else item.year
                 pbCardProgress.visibility = View.GONE
             }
             tvTitle.text = item.title
             tvDesc.text = item.description
 
-            ivPoster.load(item.posterUrl) {
-                crossfade(true)
-                placeholder(R.drawable.tv_banner)
-                error(R.drawable.tv_banner)
-                transformations(RoundedCornersTransformation(14f))
+            val art = PosterArt.of(itemView.context, item)
+            if (item.posterUrl.isBlank() || item.posterUrl.trim() in sharedPosters) {
+                ivPoster.setImageDrawable(art)
+            } else {
+                ivPoster.load(item.posterUrl) {
+                    crossfade(false)
+                    placeholder(art)
+                    error(art)
+                    fallback(art)
+                    transformations(RoundedCornersTransformation(14f))
+                }
             }
 
             itemView.setOnFocusChangeListener { v, hasFocus ->

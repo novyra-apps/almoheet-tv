@@ -38,9 +38,9 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var tvCurrentTime: TextView
     private lateinit var tvCurrentDate: TextView
 
-    private lateinit var subscriptionPill: LinearLayout
-    private lateinit var tvSubStatusTitle: TextView
-    private lateinit var tvSubExpirySmall: TextView
+    private var subscriptionPill: LinearLayout? = null
+    private var tvSubStatusTitle: TextView? = null
+    private var tvSubExpirySmall: TextView? = null
     private lateinit var btnOpenSettings: LinearLayout
     private lateinit var btnOpenSearch: LinearLayout
     private lateinit var sectionsContainer: View
@@ -59,6 +59,7 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var tvMoviesCount: TextView
     private lateinit var tvSportsCount: TextView
     private lateinit var tvKidsCount: TextView
+    private lateinit var rvHomeChannels: androidx.recyclerview.widget.RecyclerView
 
     private var didCheckAutoStart = false
 
@@ -66,7 +67,7 @@ class HomeActivity : AppCompatActivity() {
         override fun run() {
             val now = Date()
             val arLocale = Locale.forLanguageTag("ar")
-            val timePattern = if (prefs.is24HourFormat()) "HH:mm:ss" else "hh:mm:ss a"
+            val timePattern = if (prefs.is24HourFormat()) "HH:mm" else "hh:mm a"
             val timeFormat = SimpleDateFormat(timePattern, arLocale)
             val dateFormat = SimpleDateFormat("EEEE، d MMMM yyyy", arLocale)
             tvCurrentTime.text = timeFormat.format(now)
@@ -87,8 +88,8 @@ class HomeActivity : AppCompatActivity() {
         }
 
         setContentView(R.layout.activity_home)
-        BottomNav.bind(this, BottomNav.HOME)
         bindViews()
+        setupQuickChannels()
         setupFocusAnimations()
         setupClickListeners()
 
@@ -102,7 +103,9 @@ class HomeActivity : AppCompatActivity() {
 
         // Counts are part of the first frame, so the cached payload is read inline (cheap);
         // the network sync and the weather/permission work wait for the first layout.
-        updateSectionCounts(GistRepository.getPayload(this))
+        val firstPayload = GistRepository.getPayload(this)
+        updateSectionCounts(firstPayload)
+        bindQuickChannels(firstPayload)
         cardLiveTv.requestFocus()
 
         window.decorView.post {
@@ -110,6 +113,7 @@ class HomeActivity : AppCompatActivity() {
             GistRepository.syncFromGist(this) { syncedPayload ->
                 if (isFinishing || isDestroyed) return@syncFromGist
                 updateSectionCounts(syncedPayload)
+                bindQuickChannels(syncedPayload)
                 verifyDeviceLockCompliance(syncedPayload)
             }
 
@@ -131,9 +135,6 @@ class HomeActivity : AppCompatActivity() {
         tvCurrentTime = findViewById(R.id.tvCurrentTime)
         tvCurrentDate = findViewById(R.id.tvCurrentDate)
 
-        subscriptionPill = findViewById(R.id.subscriptionPill)
-        tvSubStatusTitle = findViewById(R.id.tvSubStatusTitle)
-        tvSubExpirySmall = findViewById(R.id.tvSubExpirySmall)
         btnOpenSettings = findViewById(R.id.btnOpenSettings)
         btnOpenSearch = findViewById(R.id.btnOpenSearch)
         sectionsContainer = findViewById(R.id.sectionsContainer)
@@ -154,6 +155,48 @@ class HomeActivity : AppCompatActivity() {
         tvKidsCount = findViewById(R.id.tvKidsCount)
     }
 
+    /** A short strip of real channels under the section tiles: the home screen used to end
+     *  in empty space, and getting to a channel took a detour through the player overlay. */
+    private fun setupQuickChannels() {
+        rvHomeChannels = findViewById(R.id.rvHomeChannels)
+        rvHomeChannels.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(
+            this, androidx.recyclerview.widget.LinearLayoutManager.HORIZONTAL, false
+        )
+        rvHomeChannels.itemAnimator = null
+        rvHomeChannels.setHasFixedSize(true)
+    }
+
+    private fun bindQuickChannels(payload: GistDatabasePayload) {
+        val channels = payload.channels.take(5)
+        if (channels.isEmpty()) {
+            findViewById<View>(R.id.tvQuickChannelsTitle).visibility = View.GONE
+            rvHomeChannels.visibility = View.GONE
+            return
+        }
+        rvHomeChannels.adapter = object : androidx.recyclerview.widget.RecyclerView.Adapter<androidx.recyclerview.widget.RecyclerView.ViewHolder>() {
+            override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): androidx.recyclerview.widget.RecyclerView.ViewHolder {
+                val v = android.view.LayoutInflater.from(parent.context)
+                    .inflate(R.layout.item_quick_channel_strip, parent, false)
+                return object : androidx.recyclerview.widget.RecyclerView.ViewHolder(v) {}
+            }
+
+            override fun onBindViewHolder(holder: androidx.recyclerview.widget.RecyclerView.ViewHolder, position: Int) {
+                val ch = channels[position]
+                val v = holder.itemView
+                v.findViewById<TextView>(R.id.tvStripChannelNumber).text = ch.number.toString()
+                v.findViewById<TextView>(R.id.tvStripChannelName).text = ch.name
+                v.setOnClickListener {
+                    startActivity(Intent(this@HomeActivity, LivePlayerActivity::class.java).apply {
+                        putExtra("CHANNEL_ID", ch.id)
+                        putExtra("CATEGORY_ID", ch.categoryId)
+                    })
+                }
+            }
+
+            override fun getItemCount(): Int = channels.size
+        }
+    }
+
     private fun setupFocusAnimations() {
         val focusableCards = listOf(
             cardLiveTv,
@@ -163,8 +206,7 @@ class HomeActivity : AppCompatActivity() {
             cardKids,
             btnResumeWatching,
             btnOpenSettings,
-            btnOpenSearch,
-            subscriptionPill
+            btnOpenSearch
         )
         // Subtle ambient tint per focused section (kept very low alpha so it
         // never shows as a coloured frame through the gaps between tiles)
@@ -246,7 +288,7 @@ class HomeActivity : AppCompatActivity() {
             startActivity(Intent(this, SearchActivity::class.java))
         }
 
-        subscriptionPill.setOnClickListener {
+        subscriptionPill?.setOnClickListener {
             showSubscriptionDetailsDialog()
         }
 
@@ -307,23 +349,30 @@ class HomeActivity : AppCompatActivity() {
 
         tvSeriesCount.text = when {
             seriesActive > 0 -> "${seriesItems.size} عمل • $seriesActive قيد المشاهدة ▶"
-            seriesItems.isNotEmpty() -> "${seriesItems.size} عمل • FHD / 4K"
-            else -> "SERIES • FHD"
+            seriesItems.isNotEmpty() -> "${seriesItems.size} عمل"
+            else -> "${payload.channels.count { it.categoryId == "series" }} قناة"
         }
         tvMoviesCount.text = when {
             moviesActive > 0 -> "${moviesItems.size} فيلم • $moviesActive قيد المشاهدة ▶"
-            moviesItems.isNotEmpty() -> "${moviesItems.size} فيلم • CINEMA 4K"
-            else -> "CINEMA 4K"
+            moviesItems.isNotEmpty() -> "${moviesItems.size} فيلم"
+            else -> "لا يوجد محتوى بعد"
         }
-        tvSportsCount.text = if (sportsItems.isNotEmpty()) "${sportsItems.size} بث • SPORTS HD" else "SPORTS HD"
+        val sportsChannelCount = payload.channels.count { it.categoryId == "sports" }
+        tvSportsCount.text = when {
+            sportsItems.isNotEmpty() -> "${sportsItems.size} بث"
+            sportsChannelCount > 0 -> "$sportsChannelCount قناة"
+            else -> "لا يوجد بث بعد"
+        }
         tvKidsCount.text = when {
             kidsActive > 0 -> "${kidsItems.size} عرض • $kidsActive قيد المشاهدة ▶"
-            kidsItems.isNotEmpty() -> "${kidsItems.size} عرض • KIDS ZONE"
-            else -> "KIDS ZONE"
+            kidsItems.isNotEmpty() -> "${kidsItems.size} عرض"
+            else -> "لا يوجد محتوى بعد"
         }
     }
 
     private fun refreshSubscriptionHeader() {
+        val title = tvSubStatusTitle ?: return
+        val expiry = tvSubExpirySmall ?: return
         val tier = prefs.getCurrentTier()
         val expiryMs = prefs.getExpiryTimeMillis()
         val remainingMs = (expiryMs - System.currentTimeMillis()).coerceAtLeast(0L)
@@ -331,12 +380,12 @@ class HomeActivity : AppCompatActivity() {
         val hours = TimeUnit.MILLISECONDS.toHours(remainingMs) % 24
 
         if (tier == com.almoheet.tv.model.SubscriptionTier.TRIAL) {
-            tvSubStatusTitle.text = "${tier.badgeIcon} تجربة مجانية"
-            tvSubExpirySmall.text = "متبقي ${days}ي و ${hours}س • ${tier.features.maxQualityLabel}"
+            title.text = "${tier.badgeIcon} تجربة مجانية"
+            expiry.text = "متبقي ${days}ي و ${hours}س • ${tier.features.maxQualityLabel}"
         } else {
             val masked = prefs.getMaskedSubscriptionCode()
-            tvSubStatusTitle.text = "${tier.badgeIcon} ${tier.arabicName}"
-            tvSubExpirySmall.text = "متبقي ${days + 1} يوم • $masked"
+            title.text = "${tier.badgeIcon} ${tier.arabicName}"
+            expiry.text = "متبقي ${days + 1} يوم • $masked"
         }
     }
 

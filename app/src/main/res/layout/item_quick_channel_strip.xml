@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="140dp"
-    android:layout_height="64dp"
+    android:layout_width="152dp"
+    android:layout_height="58dp"
     android:layout_marginHorizontal="6dp"
     android:background="@drawable/bg_tv_card_selector"
     android:clickable="true"
@@ -38,7 +38,7 @@
 
         <TextView
             android:id="@+id/tvStripChannelName"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"

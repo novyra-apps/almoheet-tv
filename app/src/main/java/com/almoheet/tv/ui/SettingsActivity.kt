@@ -21,21 +21,21 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var tvSettingsChannelStats: TextView
 
     // Player & Display Settings
-    private lateinit var btnResizeMode: Button
-    private lateinit var btnStreamQuality: Button
-    private lateinit var btnAutoPlayToggle: Button
-    private lateinit var btnBannerTimeout: Button
-    private lateinit var btnClearFavorites: Button
-    private lateinit var btnClearWatchHistory: Button
-    private lateinit var btnHardwareDecoding: Button
-    private lateinit var btnBufferMode: Button
+    private lateinit var btnResizeMode: SettingsRowView
+    private lateinit var btnStreamQuality: SettingsRowView
+    private lateinit var btnAutoPlayToggle: SettingsRowView
+    private lateinit var btnBannerTimeout: SettingsRowView
+    private lateinit var btnClearFavorites: SettingsRowView
+    private lateinit var btnClearWatchHistory: SettingsRowView
+    private lateinit var btnHardwareDecoding: SettingsRowView
+    private lateinit var btnBufferMode: SettingsRowView
 
     // Weather, Time & Subscription Settings
-    private lateinit var btnTempUnit: Button
-    private lateinit var btnTimeFormat: Button
-    private lateinit var btnParentalPin: Button
-    private lateinit var btnAppAbout: Button
-    private lateinit var btnCheckAppUpdate: Button
+    private lateinit var btnTempUnit: SettingsRowView
+    private lateinit var btnTimeFormat: SettingsRowView
+    private lateinit var btnParentalPin: SettingsRowView
+    private lateinit var btnAppAbout: SettingsRowView
+    private lateinit var btnCheckAppUpdate: SettingsRowView
     private lateinit var cardSubscriptionDetails: android.widget.LinearLayout
     private lateinit var tvSettingsSubPlan: TextView
     private lateinit var tvSettingsSubExpiry: TextView
@@ -45,7 +45,6 @@ class SettingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         prefs = AppPreferences(this)
         setContentView(R.layout.activity_settings)
-        BottomNav.bind(this, BottomNav.SETTINGS)
 
         bindViews()
         refreshSettingsUi()
@@ -83,35 +82,23 @@ class SettingsActivity : AppCompatActivity() {
         tvSettingsChannelStats.text =
             "${payload.channels.size} قنوات • $favCount في المفضلة ★"
 
-        btnResizeMode.text = "أبعاد شاشة الفيديو: ${prefs.getVideoResizeModeLabel()}"
-        btnStreamQuality.text = "جودة البث المفضلة: ${prefs.getStreamQualityLabel()}"
-        btnAutoPlayToggle.text = if (prefs.isAutoPlayLastChannel()) {
-            "التشغيل التلقائي لآخر قناة عند البدء: مفعل ✓"
-        } else {
-            "التشغيل التلقائي لآخر قناة عند البدء: متوقف"
-        }
-        btnBannerTimeout.text = "مدة ظهور شريط معلومات القناة: ${prefs.getBannerTimeoutLabel()}"
-        btnClearFavorites.text = "مسح قائمة القنوات المفضلة ($favCount)"
-        btnHardwareDecoding.text = "تسريع الأجهزة (Hardware Decoding): ${if (prefs.isHardwareDecodingEnabled()) "مفعل (MediaCodec)" else "متوقف"}"
-        btnBufferMode.text = "وضع التخزين المؤقت: ${when (prefs.getBufferMode()) {
-            "FAST" -> "سريع جداً (Fast)"
-            "NORMAL" -> "متوازن (Normal)"
-            else -> "فائق الثبات (Stable)"
-        }}"
-        btnParentalPin.text = "قفل الرقابة الأبوية (PIN): ${if (prefs.getParentalPin().isBlank()) "غير مفعل" else "مفعل (****)"}"
-        btnAppAbout.text = "حول التطبيق والإصدار (AL MOHEET TV v${BuildConfig.VERSION_NAME})"
-
-        btnTempUnit.text = if (prefs.getTempUnit() == "F") {
-            "وحدة قياس الحرارة: فهرنهايت (°F)"
-        } else {
-            "وحدة قياس الحرارة: مئوية (°C)"
-        }
-
-        btnTimeFormat.text = if (prefs.is24HourFormat()) {
-            "نظام عرض الوقت: 24 ساعة"
-        } else {
-            "نظام عرض الوقت: 12 ساعة (ص/م)"
-        }
+        btnResizeMode.setRow("أبعاد شاشة الفيديو", prefs.getVideoResizeModeLabel())
+        btnStreamQuality.setRow("جودة البث المفضلة", prefs.getStreamQualityLabel())
+        btnAutoPlayToggle.setToggleRow("التشغيل التلقائي لآخر قناة", prefs.isAutoPlayLastChannel())
+        btnBannerTimeout.setRow("مدة ظهور شريط معلومات القناة", prefs.getBannerTimeoutLabel())
+        btnClearFavorites.setActionRow("مسح قائمة القنوات المفضلة", "$favCount قناة")
+        btnClearWatchHistory.setActionRow("مسح سجل المتابعة", "تصفير")
+        btnHardwareDecoding.setToggleRow("تسريع الأجهزة (Hardware Decoding)", prefs.isHardwareDecodingEnabled())
+        btnBufferMode.setRow("وضع التخزين المؤقت", when (prefs.getBufferMode()) {
+            "FAST" -> "سريع جداً"
+            "NORMAL" -> "متوازن"
+            else -> "فائق الثبات"
+        })
+        btnParentalPin.setRow("قفل الرقابة الأبوية (PIN)", if (prefs.getParentalPin().isBlank()) "غير مفعّل" else "مفعّل")
+        btnAppAbout.setRow("حول التطبيق والإصدار", "v${BuildConfig.VERSION_NAME}")
+        btnCheckAppUpdate.setActionRow("التحديث إلى أحدث إصدار", "تحقّق")
+        btnTempUnit.setRow("وحدة قياس الحرارة", if (prefs.getTempUnit() == "F") "فهرنهايت °F" else "مئوية °C")
+        btnTimeFormat.setRow("نظام عرض الوقت", if (prefs.is24HourFormat()) "24 ساعة" else "12 ساعة")
 
         val tier = prefs.getCurrentTier()
         tvSettingsSubPlan.text =

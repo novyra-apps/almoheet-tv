@@ -29,7 +29,6 @@ class SearchActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         prefs = AppPreferences(this)
         setContentView(R.layout.activity_search)
-        BottomNav.bind(this, BottomNav.SEARCH)
 
         bindViews()
         loadData()

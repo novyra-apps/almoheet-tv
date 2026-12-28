@@ -44,8 +44,8 @@
             android:orientation="horizontal">
 
             <ImageView
-                android:layout_width="@dimen/home_header_logo"
-                android:layout_height="@dimen/home_header_logo"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
                 android:contentDescription="Logo"
                 android:src="@drawable/ic_logo_wave" />
 
@@ -56,19 +56,7 @@
                 android:letterSpacing="0.03"
                 android:text="المحيط TV"
                 android:textColor="@color/white"
-                android:textSize="24sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:background="@drawable/bg_live_top_pill"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="3dp"
-                android:text="4K UHD"
-                android:textColor="@color/accent_cyan"
-                android:textSize="10sp"
+                android:textSize="20sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -82,7 +70,7 @@
         <LinearLayout
             android:id="@+id/weatherPill"
             android:layout_width="wrap_content"
-            android:layout_height="42dp"
+            android:layout_height="44dp"
             android:layout_marginEnd="@dimen/home_pill_gap"
             android:background="@drawable/bg_top_pill"
             android:clickable="false"
@@ -127,7 +115,7 @@
         <LinearLayout
             android:id="@+id/timeDatePill"
             android:layout_width="wrap_content"
-            android:layout_height="42dp"
+            android:layout_height="44dp"
             android:layout_marginEnd="@dimen/home_pill_gap"
             android:background="@drawable/bg_top_pill"
             android:gravity="center"
@@ -154,59 +142,11 @@
                 android:textSize="9sp" />
         </LinearLayout>
 
-        <!-- 3. VIP Status Pill -->
-        <LinearLayout
-            android:id="@+id/subscriptionPill"
-            android:layout_width="wrap_content"
-            android:layout_height="42dp"
-            android:layout_marginEnd="@dimen/home_pill_gap"
-            android:background="@drawable/bg_tv_card_selector"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:nextFocusDown="@id/cardLiveTv"
-            android:nextFocusLeft="@id/btnOpenSearch"
-            android:nextFocusRight="@id/weatherPill"
-            android:orientation="horizontal"
-            android:paddingHorizontal="14dp"
-            android:stateListAnimator="@animator/tv_focus_scale">
-
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:contentDescription="VIP"
-                android:src="@drawable/ic_crown" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tvSubStatusTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="مشترك VIP"
-                    android:textColor="@color/accent_gold"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvSubExpirySmall"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="365 يوم"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="9sp" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- 4. Search Capsule Pill -->
+        <!-- 3. Search Capsule Pill -->
         <LinearLayout
             android:id="@+id/btnOpenSearch"
             android:layout_width="wrap_content"
-            android:layout_height="42dp"
+            android:layout_height="44dp"
             android:layout_marginEnd="@dimen/home_pill_gap"
             android:background="@drawable/bg_tv_card_selector"
             android:clickable="true"
@@ -214,7 +154,7 @@
             android:gravity="center"
             android:nextFocusDown="@id/cardLiveTv"
             android:nextFocusLeft="@id/btnOpenSettings"
-            android:nextFocusRight="@id/subscriptionPill"
+            android:nextFocusRight="@id/weatherPill"
             android:orientation="horizontal"
             android:paddingHorizontal="14dp"
             android:stateListAnimator="@animator/tv_focus_scale">
@@ -239,7 +179,7 @@
         <LinearLayout
             android:id="@+id/btnOpenSettings"
             android:layout_width="wrap_content"
-            android:layout_height="42dp"
+            android:layout_height="44dp"
             android:background="@drawable/bg_tv_card_selector"
             android:clickable="true"
             android:focusable="true"
@@ -276,7 +216,7 @@
         android:layout_marginBottom="8dp"
         android:clipChildren="false"
         android:clipToPadding="false"
-        app:layout_constraintBottom_toTopOf="@+id/bottomNav"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/topHeaderBar">
@@ -285,8 +225,8 @@
         <LinearLayout
             android:id="@+id/cardLiveTv"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:minHeight="145dp"
+            android:layout_height="196dp"
+            android:minHeight="196dp"
             android:layout_marginBottom="12dp"
             android:background="@drawable/bg_card_hero_live"
             android:clickable="true"
@@ -299,7 +239,7 @@
             android:nextFocusRight="@id/cardLiveTv"
             android:nextFocusUp="@id/weatherPill"
             android:orientation="horizontal"
-            android:padding="20dp"
+            android:padding="18dp"
             android:stateListAnimator="@animator/tv_focus_scale"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -330,23 +270,26 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
+
                     <TextView
+                        android:id="@+id/tvLiveChannelCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
                         android:background="@drawable/bg_tag_live"
-                        android:paddingHorizontal="12dp"
+                        android:layout_marginStart="10dp"
+                        android:paddingHorizontal="14dp"
                         android:paddingVertical="4dp"
-                        android:text="FHD • 4K"
-                        android:textColor="@color/accent_live"
-                        android:textSize="11sp"
+                        android:text="84 قناة"
+                        android:textColor="@color/white"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
+
                 </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="8dp"
                     android:text="البث المباشر"
                     android:textColor="@color/white"
                      android:textSize="@dimen/home_hero_title"
@@ -363,21 +306,9 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
+                    android:layout_marginTop="10dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tvLiveChannelCount"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_tag_live"
-                        android:paddingHorizontal="16dp"
-                        android:paddingVertical="5dp"
-                        android:text="84 قناة"
-                        android:textColor="@color/white"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvLastWatchedChannel"
@@ -411,14 +342,14 @@
 
             <!-- Glowing play emblem -->
             <FrameLayout
-                android:layout_width="142dp"
-                android:layout_height="142dp"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
                 android:layout_marginStart="28dp"
                 android:background="@drawable/bg_icon_circle_live">
 
                 <ImageView
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
+                    android:layout_width="54dp"
+                    android:layout_height="54dp"
                     android:layout_gravity="center"
                     android:contentDescription="Live TV"
                     android:src="@drawable/ic_live_tv" />
@@ -429,12 +360,11 @@
         <LinearLayout
             android:id="@+id/otherSectionsGrid"
             android:layout_width="0dp"
-            android:layout_height="0dp"
+            android:layout_height="88dp"
             android:clipChildren="false"
             android:clipToPadding="false"
             android:orientation="horizontal"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintVertical_weight="1.0"
+            android:layout_marginTop="10dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/cardLiveTv">
@@ -666,19 +596,34 @@
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvQuickChannelsTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="قنوات سريعة"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/otherSectionsGrid" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvHomeChannels"
+            android:layout_width="0dp"
+            android:layout_height="60dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="24dp"
+            android:clipToPadding="false"
+            android:orientation="horizontal"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvQuickChannelsTitle" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- BOTTOM REMOTE CONTROL HINT BAR -->
 
-
-    <!-- Style C floating dock (navigation shortcut, no layout change to content) -->
-    <include
-        layout="@layout/view_bottom_nav"
-        android:layout_width="wrap_content"
-        android:layout_height="72dp"
-        android:layout_marginBottom="12dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
