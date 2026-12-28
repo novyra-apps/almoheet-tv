@@ -53,7 +53,6 @@ class MediaCatalogActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_media_catalog)
-        BottomNav.bind(this, BottomNav.LIBRARY)
 
         prefs = AppPreferences(this)
         btnBackFromCatalog = findViewById(R.id.btnBackFromCatalog)
@@ -379,8 +378,9 @@ class MediaCatalogActivity : AppCompatActivity() {
             val (ep, pos) = prefs.getVodProgress(item.streamUrl)
             if (ep > 0 || pos > 0L) 1 else 0
         }
-        tvCatalogCountBadge.text = "${filtered.size} عروض"
-        catalogAdapter.updateItems(filtered)
+        val unique = filtered.distinctBy { it.title.trim() }
+        tvCatalogCountBadge.text = "${unique.size} عروض"
+        catalogAdapter.updateItems(unique)
     }
 
     private class MatchFixtureAdapter(

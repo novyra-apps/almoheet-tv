@@ -36,10 +36,7 @@ class CategoryOverlayAdapter(
     }
 
     fun setSelectedCategory(categoryId: String) {
-        if (selectedCategoryId == categoryId) {
-            notifyItemRangeChanged(0, categories.size, PAYLOAD_STATE)
-            return
-        }
+        if (selectedCategoryId == categoryId) return
         val oldId = selectedCategoryId
         selectedCategoryId = categoryId
         val oldIdx = categories.indexOfFirst { it.id == oldId }
@@ -133,10 +130,25 @@ class ChannelOverlayAdapter(
     private var longPressTriggered = false
     private var pendingLongPressRunnable: Runnable? = null
 
+    /**
+     * Switching category used to rebuild all 164 rows. When the list is the same
+     * channels in the same order (returning to a category, re-entering the overlay)
+     * only the playing row needs a rebind, so the overlay opens without a full pass.
+     */
     fun updateChannels(newChannels: List<Channel>, currentPlayingId: String?) {
+        val sameList = channels.size == newChannels.size &&
+            channels.indices.all { channels[it].id == newChannels[it].id }
+        val previousPlaying = playingChannelId
         channels = newChannels
         playingChannelId = currentPlayingId
-        notifyDataSetChanged()
+        if (sameList) {
+            val oldIdx = channels.indexOfFirst { it.id == previousPlaying }
+            val newIdx = channels.indexOfFirst { it.id == currentPlayingId }
+            if (oldIdx >= 0) notifyItemChanged(oldIdx, PAYLOAD_STATE)
+            if (newIdx >= 0 && newIdx != oldIdx) notifyItemChanged(newIdx, PAYLOAD_STATE)
+        } else {
+            notifyDataSetChanged()
+        }
     }
 
     fun setPlayingChannel(channelId: String?) {
